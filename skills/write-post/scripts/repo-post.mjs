@@ -265,6 +265,12 @@ function slugOf(path) {
   const name = /^(index|page)\./i.test(base) ? basename(dirname(path)) : base.replace(/\.[^.]+$/, "");
   return name.replace(/^\d{4}-\d{1,2}-\d{1,2}-/, "");
 }
+function slugFor(path, src) {
+  const fm = /^(?:---|\+\+\+)\r?\n([\s\S]*?)\r?\n(?:---|\+\+\+)/.exec(src)?.[1];
+  const fromFm = fm ? /^slug\s*[:=]\s*["']?([^"'\s]+)["']?\s*$/m.exec(fm)?.[1] : void 0;
+  const fromModule = !fm && /\.(ts|js|json)$/.test(path) ? /["']?\bslug["']?\s*:\s*(["'`])([^"'`]+)\1/.exec(src)?.[2] : void 0;
+  return (fromFm ?? fromModule ?? slugOf(path)).replace(/^\/+|\/+$/g, "");
+}
 function titleOf(path, src) {
   const fm = /^(?:---|\+\+\+)\r?\n([\s\S]*?)\r?\n(?:---|\+\+\+)/.exec(src)?.[1] ?? "";
   const fromFm = /^title\s*[:=]\s*(.+)$/m.exec(fm)?.[1];
@@ -334,12 +340,14 @@ async function detectConventions(root, { preferLang = "en", files: given } = {})
   const shape = samples[0] ? sampleShape(samples[0].path, samples[0].content) : null;
   const typeFile = shape?.typeFrom && samples[0] ? resolveImport(samples[0].path, shape.typeFrom, files) : null;
   const urlPattern = routeUrlPattern(files, framework, group);
+  const sameDir = group ? postGroups(files).filter((g) => g.dir === group.dir) : [];
+  const otherExts = sameDir.filter((g) => g.ext !== group?.ext).map((g) => ({ ext: g.ext, count: g.files.length }));
   const posts = [];
-  if (group) {
-    for (const f of group.files.slice(-60)) {
-      const src = await readText(root, f);
-      if (src !== null) posts.push({ path: f, slug: slugOf(f), title: titleOf(f, src), url: urlPattern && !urlPattern.includes(":") ? urlPattern.replace("{slug}", slugOf(f)) : null });
-    }
+  for (const f of sameDir.flatMap((g) => g.files).sort().slice(-80)) {
+    const src = await readText(root, f);
+    if (src === null) continue;
+    const slug = slugFor(f, src);
+    posts.push({ path: f, slug, title: titleOf(f, src), url: urlPattern && !urlPattern.includes(":") ? urlPattern.replace("{slug}", slug) : null });
   }
   const fields = shape?.fields.map((f) => f.key) ?? [];
   const summary = group ? `${FRAMEWORK_LABEL[framework]} site. Posts are ${formatLabel(group.ext)}s in ${group.dir}${group.lang ? ` (${group.langs.length} languages; new posts go in ${group.lang})` : ""}${fields.length ? `, with ${fields.slice(0, 10).join(", ")}${fields.length > 10 ? "\u2026" : ""}` : ""}.` : `${FRAMEWORK_LABEL[framework]} site. No existing blog posts were found.`;
@@ -347,7 +355,7 @@ async function detectConventions(root, { preferLang = "en", files: given } = {})
     framework,
     frameworkLabel: FRAMEWORK_LABEL[framework],
     summary,
-    posts: group ? { dir: group.dir, ext: group.ext, format: group.format, formatLabel: formatLabel(group.ext), count: group.files.length, lang: group.lang, langs: group.langs, template: samples[0]?.path ?? group.files[0], otherSample: samples[1]?.path ?? null, shape, typeFile, fileNaming: namingOf(group.files) } : null,
+    posts: group ? { dir: group.dir, ext: group.ext, format: group.format, formatLabel: formatLabel(group.ext), count: group.files.length, lang: group.lang, langs: group.langs, template: samples[0]?.path ?? group.files[0], otherExts, otherSample: samples[1]?.path ?? null, shape, typeFile, fileNaming: namingOf(group.files) } : null,
     urlPattern,
     existingPosts: posts
   };
@@ -674,7 +682,7 @@ async function detect(root, flags) {
       "## Where and how new posts go",
       `Folder:        ${p.dir}${p.lang ? ` (one folder per language: ${p.langs.join(", ")})` : ""}`,
       `Format:        ${p.formatLabel}${p.shape?.frontmatter && p.shape.frontmatter !== "none" ? ` with ${p.shape.frontmatter.toUpperCase()} frontmatter` : ""}, body in ${p.shape?.body === "html" ? "HTML" : "Markdown"}`,
-      `File name:     ${p.fileNaming.replace("<ext>", p.ext)}`,
+      `File name:     ${p.fileNaming.replace("<ext>", p.ext)}${p.otherExts.length ? ` (the folder also has ${p.otherExts.map((o) => `${o.count} .${o.ext}`).join(", ")}: use .${p.otherExts[0].ext} only if the post needs its components)` : ""}`,
       `Copy this:     ${p.template}${p.otherSample ? ` (also look at ${p.otherSample})` : ""}`
     );
     if (p.shape?.typeName) out.push(`Post type:     ${p.shape.typeName}${p.typeFile ? ` in ${p.typeFile} (read it: limits in its comments apply)` : ""}`);

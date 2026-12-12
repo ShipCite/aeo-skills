@@ -126,6 +126,8 @@ async function sitemapUrls(origin) {
   }
   return [];
 }
+var LOCALE_PREFIX = /^\/[a-z]{2}(?:-[a-z]{2,4})?(?:\/|$)/i;
+var SKIP_PATH = /^\/(login|log-in|signin|sign-in|signup|sign-up|register|logout|account|cart|checkout|search|thank-you|thanks)(\/|$)/i;
 var clean = (s, max) => squash(s ?? "").slice(0, max);
 function sectionFor(path) {
   const first = path.split("/").filter(Boolean)[0]?.toLowerCase() ?? "";
@@ -139,16 +141,19 @@ function sectionFor(path) {
   return "Main pages";
 }
 function pathScore(path) {
-  const depth = path.split("/").filter(Boolean).length;
-  let score = 10 - depth * 2;
-  if (/pricing|plans/i.test(path)) score += 6;
-  if (/features?|product|vs|compare|alternative|integration|docs?|about/i.test(path)) score += 3;
-  if (/tag|category|author|page\/\d|\?|#/i.test(path)) score -= 8;
+  const segs = path.split("/").filter(Boolean);
+  const first = segs[0]?.toLowerCase() ?? "";
+  let score = 10 - segs.length * 2;
+  if (segs.length === 1 && /^(pricing|plans)$/.test(first)) score += 6;
+  if (segs.length === 1 && /^(features?|product|vs|compare|alternatives?|integrations?|docs?|about|customers?|solutions?|use-cases?)$/.test(first)) score += 3;
+  if (segs.length > 1 && /^(vs|compare|alternatives?|docs?|features?)$/.test(first)) score += 2;
+  if (/(tag|category|author)s?$|^page$/.test(first) || /page\/\d|\?|#/i.test(path)) score -= 8;
+  if (/^(changelog|release-notes|releases|news|press)$/.test(first) || /(^|\/)\d{4}[-/]\d{2}/.test(path)) score -= 5;
   return score;
 }
 function pageFacts(html, siteName) {
   const metas = startTags(html, "meta");
-  const raw = metaContent(metas, "property", "og:title") || decodeEntities(rawElements(html, "title")[0]?.body ?? "") || elementTexts(html, ["h1"])[0] || "";
+  const raw = decodeEntities(rawElements(html, "title")[0]?.body ?? "").trim() || metaContent(metas, "property", "og:title") || elementTexts(html, ["h1"])[0] || "";
   const suffix = new RegExp(`\\s*[|\xB7\u2013\u2014-]\\s*${siteName.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}\\s*$`, "i");
   return {
     title: clean(raw, 90).replace(suffix, ""),
@@ -184,7 +189,23 @@ async function generateLlmsTxt(domain, { maxPages = 24 } = {}) {
     }
   });
   const unique = [...new Set(all.map((u) => u.replace(/#.*$/, "")))];
-  const picked = unique.map((u) => ({ u, path: new URL(u).pathname })).filter((x) => x.path !== "/" && !/\.(xml|pdf|jpg|jpeg|png|gif|svg|webp|zip)$/i.test(x.path)).sort((a, b) => pathScore(b.path) - pathScore(a.path)).slice(0, maxPages);
+  const homeLocale = unique.some((u) => !LOCALE_PREFIX.test(new URL(u).pathname));
+  const ranked = unique.map((u) => ({ u, path: new URL(u).pathname })).filter((x) => x.path !== "/" && !/\.(xml|pdf|jpg|jpeg|png|gif|svg|webp|zip)$/i.test(x.path) && !SKIP_PATH.test(x.path) && !(homeLocale && LOCALE_PREFIX.test(x.path))).sort((a, b) => pathScore(b.path) - pathScore(a.path));
+  const picked = [];
+  const perFolder = /* @__PURE__ */ new Map();
+  let posts = 0;
+  const folderCap = Math.max(2, Math.ceil(maxPages / 6));
+  for (const x of ranked) {
+    if (picked.length >= maxPages) break;
+    const segs = x.path.split("/").filter(Boolean);
+    const folder = segs.length > 1 ? segs[0].toLowerCase() : "";
+    const isPost = sectionFor(x.path) === "Blog and guides";
+    if (folder && (perFolder.get(folder) ?? 0) >= folderCap) continue;
+    if (isPost && posts >= Math.ceil(maxPages / 3)) continue;
+    if (folder) perFolder.set(folder, (perFolder.get(folder) ?? 0) + 1);
+    if (isPost) posts++;
+    picked.push(x);
+  }
   const pages = [];
   for (let i = 0; i < picked.length; i += 6) {
     const batch = await Promise.all(

@@ -33,7 +33,7 @@ async function detect(root, flags) {
       "## Where and how new posts go",
       `Folder:        ${p.dir}${p.lang ? ` (one folder per language: ${p.langs.join(", ")})` : ""}`,
       `Format:        ${p.formatLabel}${p.shape?.frontmatter && p.shape.frontmatter !== "none" ? ` with ${p.shape.frontmatter.toUpperCase()} frontmatter` : ""}, body in ${p.shape?.body === "html" ? "HTML" : "Markdown"}`,
-      `File name:     ${p.fileNaming.replace("<ext>", p.ext)}`,
+      `File name:     ${p.fileNaming.replace("<ext>", p.ext)}${p.otherExts.length ? ` (the folder also has ${p.otherExts.map((o) => `${o.count} .${o.ext}`).join(", ")}: use .${p.otherExts[0].ext} only if the post needs its components)` : ""}`,
       `Copy this:     ${p.template}${p.otherSample ? ` (also look at ${p.otherSample})` : ""}`,
     );
     if (p.shape?.typeName) out.push(`Post type:     ${p.shape.typeName}${p.typeFile ? ` in ${p.typeFile} (read it: limits in its comments apply)` : ""}`);

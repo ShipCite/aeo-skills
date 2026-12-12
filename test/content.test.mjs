@@ -99,7 +99,11 @@ test("llms.txt: sections, ranking and the page's own title without the site suff
   assert.equal(sectionFor("/docs/start"), "Documentation");
   assert.equal(sectionFor("/vs/other"), "Comparisons");
   assert.ok(pathScore("/pricing") > pathScore("/blog/2020/01/some-post"));
-  assert.deepEqual(pageFacts('<title>Pricing | Acme</title><meta name="description" content="Plans.">', "Acme"), { title: "Pricing", description: "Plans." });
+  assert.deepEqual(pageFacts(`<title>Pricing | Acme</title><meta name="description" content="Plans.">`, "Acme"), { title: "Pricing", description: "Plans." });
   const txt = renderLlmsTxt({ siteName: "Acme", domain: "acme.com", summary: "Help desk.", pages: [{ url: "https://acme.com/pricing", title: "Pricing", description: "Plans.", section: "Main pages" }] });
   assert.equal(txt, "# Acme\n\n> Help desk.\n\n## Main pages\n\n- [Pricing](https://acme.com/pricing): Plans.\n");
+});
+
+test("llms.txt prefers the page's own title over a site-wide og:title", () => {
+  assert.equal(pageFacts('<title>Pricing · Acme</title><meta property="og:title" content="Acme — the home page">', "Acme").title, "Pricing");
 });

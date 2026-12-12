@@ -300,6 +300,14 @@ export function slugOf(path) {
   return name.replace(/^\d{4}-\d{1,2}-\d{1,2}-/, "");
 }
 
+/** The slug a post is served at: its frontmatter or data-module `slug` when it sets one, else the file name. */
+export function slugFor(path, src) {
+  const fm = /^(?:---|\+\+\+)\r?\n([\s\S]*?)\r?\n(?:---|\+\+\+)/.exec(src)?.[1];
+  const fromFm = fm ? /^slug\s*[:=]\s*["']?([^"'\s]+)["']?\s*$/m.exec(fm)?.[1] : undefined;
+  const fromModule = !fm && /\.(ts|js|json)$/.test(path) ? /["']?\bslug["']?\s*:\s*(["'`])([^"'`]+)\1/.exec(src)?.[2] : undefined;
+  return (fromFm ?? fromModule ?? slugOf(path)).replace(/^\/+|\/+$/g, "");
+}
+
 /** Title of an existing post, for internal links. */
 export function titleOf(path, src) {
   const fm = /^(?:---|\+\+\+)\r?\n([\s\S]*?)\r?\n(?:---|\+\+\+)/.exec(src)?.[1] ?? "";
@@ -380,12 +388,15 @@ export async function detectConventions(root, { preferLang = "en", files: given 
   const typeFile = shape?.typeFrom && samples[0] ? resolveImport(samples[0].path, shape.typeFrom, files) : null;
   const urlPattern = routeUrlPattern(files, framework, group);
 
+  // Every post in the chosen folder, whatever its extension (a blog often mixes .md and .mdx).
+  const sameDir = group ? postGroups(files).filter((g) => g.dir === group.dir) : [];
+  const otherExts = sameDir.filter((g) => g.ext !== group?.ext).map((g) => ({ ext: g.ext, count: g.files.length }));
   const posts = [];
-  if (group) {
-    for (const f of group.files.slice(-60)) {
-      const src = await readText(root, f);
-      if (src !== null) posts.push({ path: f, slug: slugOf(f), title: titleOf(f, src), url: urlPattern && !urlPattern.includes(":") ? urlPattern.replace("{slug}", slugOf(f)) : null });
-    }
+  for (const f of sameDir.flatMap((g) => g.files).sort().slice(-80)) {
+    const src = await readText(root, f);
+    if (src === null) continue;
+    const slug = slugFor(f, src);
+    posts.push({ path: f, slug, title: titleOf(f, src), url: urlPattern && !urlPattern.includes(":") ? urlPattern.replace("{slug}", slug) : null });
   }
   const fields = shape?.fields.map((f) => f.key) ?? [];
   const summary = group
@@ -396,7 +407,7 @@ export async function detectConventions(root, { preferLang = "en", files: given 
     frameworkLabel: FRAMEWORK_LABEL[framework],
     summary,
     posts: group
-      ? { dir: group.dir, ext: group.ext, format: group.format, formatLabel: formatLabel(group.ext), count: group.files.length, lang: group.lang, langs: group.langs, template: samples[0]?.path ?? group.files[0], otherSample: samples[1]?.path ?? null, shape, typeFile, fileNaming: namingOf(group.files) }
+      ? { dir: group.dir, ext: group.ext, format: group.format, formatLabel: formatLabel(group.ext), count: group.files.length, lang: group.lang, langs: group.langs, template: samples[0]?.path ?? group.files[0], otherExts, otherSample: samples[1]?.path ?? null, shape, typeFile, fileNaming: namingOf(group.files) }
       : null,
     urlPattern,
     existingPosts: posts,

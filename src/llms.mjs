@@ -28,6 +28,9 @@ async function sitemapUrls(origin) {
   return [];
 }
 
+const LOCALE_PREFIX = /^\/[a-z]{2}(?:-[a-z]{2,4})?(?:\/|$)/i;
+const SKIP_PATH = /^\/(login|log-in|signin|sign-in|signup|sign-up|register|logout|account|cart|checkout|search|thank-you|thanks)(\/|$)/i;
+
 const clean = (s, max) => squash(s ?? "").slice(0, max);
 
 export function sectionFor(path) {
@@ -42,20 +45,25 @@ export function sectionFor(path) {
   return "Main pages";
 }
 
-/** Ranks paths so the pages an AI agent most needs come first: short, product, pricing, docs. */
+/** Ranks paths so the pages an AI agent most needs come first: short, product, pricing, docs; dated posts and changelogs last. */
 export function pathScore(path) {
-  const depth = path.split("/").filter(Boolean).length;
-  let score = 10 - depth * 2;
-  if (/pricing|plans/i.test(path)) score += 6;
-  if (/features?|product|vs|compare|alternative|integration|docs?|about/i.test(path)) score += 3;
-  if (/tag|category|author|page\/\d|\?|#/i.test(path)) score -= 8;
+  const segs = path.split("/").filter(Boolean);
+  const first = segs[0]?.toLowerCase() ?? "";
+  let score = 10 - segs.length * 2;
+  // Bonuses go to the section pages themselves (/pricing, /customers), not to everything under them.
+  if (segs.length === 1 && /^(pricing|plans)$/.test(first)) score += 6;
+  if (segs.length === 1 && /^(features?|product|vs|compare|alternatives?|integrations?|docs?|about|customers?|solutions?|use-cases?)$/.test(first)) score += 3;
+  if (segs.length > 1 && /^(vs|compare|alternatives?|docs?|features?)$/.test(first)) score += 2;
+  if (/(tag|category|author)s?$|^page$/.test(first) || /page\/\d|\?|#/i.test(path)) score -= 8;
+  if (/^(changelog|release-notes|releases|news|press)$/.test(first) || /(^|\/)\d{4}[-/]\d{2}/.test(path)) score -= 5;
   return score;
 }
 
 /** A page's title and description as the page itself states them. */
 export function pageFacts(html, siteName) {
   const metas = startTags(html, "meta");
-  const raw = metaContent(metas, "property", "og:title") || decodeEntities(rawElements(html, "title")[0]?.body ?? "") || elementTexts(html, ["h1"])[0] || "";
+  // The page's own <title> first: many sites leave og:title at the site-wide default.
+  const raw = decodeEntities(rawElements(html, "title")[0]?.body ?? "").trim() || metaContent(metas, "property", "og:title") || elementTexts(html, ["h1"])[0] || "";
   const suffix = new RegExp(`\\s*[|·–—-]\\s*${siteName.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}\\s*$`, "i");
   return {
     title: clean(raw, 90).replace(suffix, ""),
@@ -96,11 +104,29 @@ export async function generateLlmsTxt(domain, { maxPages = 24 } = {}) {
     }
   });
   const unique = [...new Set(all.map((u) => u.replace(/#.*$/, "")))];
-  const picked = unique
+  // Translated copies (/de, /fr/...) repeat the main pages; llms.txt lists the site in its main language.
+  const homeLocale = unique.some((u) => !LOCALE_PREFIX.test(new URL(u).pathname));
+  const ranked = unique
     .map((u) => ({ u, path: new URL(u).pathname }))
-    .filter((x) => x.path !== "/" && !/\.(xml|pdf|jpg|jpeg|png|gif|svg|webp|zip)$/i.test(x.path))
-    .sort((a, b) => pathScore(b.path) - pathScore(a.path))
-    .slice(0, maxPages);
+    .filter((x) => x.path !== "/" && !/\.(xml|pdf|jpg|jpeg|png|gif|svg|webp|zip)$/i.test(x.path) && !SKIP_PATH.test(x.path) && !(homeLocale && LOCALE_PREFIX.test(x.path)))
+    .sort((a, b) => pathScore(b.path) - pathScore(a.path));
+  // No folder takes over the list (case studies, changelogs, posts): at most a sixth of it each,
+  // and posts at most a third in all, so the product pages come first.
+  const picked = [];
+  const perFolder = new Map();
+  let posts = 0;
+  const folderCap = Math.max(2, Math.ceil(maxPages / 6));
+  for (const x of ranked) {
+    if (picked.length >= maxPages) break;
+    const segs = x.path.split("/").filter(Boolean);
+    const folder = segs.length > 1 ? segs[0].toLowerCase() : "";
+    const isPost = sectionFor(x.path) === "Blog and guides";
+    if (folder && (perFolder.get(folder) ?? 0) >= folderCap) continue;
+    if (isPost && posts >= Math.ceil(maxPages / 3)) continue;
+    if (folder) perFolder.set(folder, (perFolder.get(folder) ?? 0) + 1);
+    if (isPost) posts++;
+    picked.push(x);
+  }
 
   const pages = [];
   for (let i = 0; i < picked.length; i += 6) {
