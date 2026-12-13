@@ -206,3 +206,8 @@ test("steadiness when a question is asked twice", () => {
   assert.match(renderReport(s, { brand: "Relaydesk", run: "r", questions: ["q1", "q2"] }), /How steady the answers are/);
   assert.deepEqual(summarize([mk(1, "x")], brands).steadiness, []);
 });
+
+test("other names skip sentence fragments and list markers", () => {
+  const body = "**What it does** and **Paid plans**. **D. Server logs** · **Save a baseline** · **AI Mode)** · **Semrush AI Visibility Toolkit** · **ZipTie.dev** · **Peec AI** · **1. Scrunch**";
+  assert.deepEqual(productCandidates(body).sort(), ["Peec AI", "Scrunch", "Semrush AI Visibility Toolkit", "ZipTie.dev"]);
+});

@@ -617,10 +617,13 @@ function firstIndex(text, brand) {
 function productCandidates(body) {
   const found = /* @__PURE__ */ new Set();
   const add = (raw) => {
-    const s = raw.replace(/[*_`]/g, "").replace(/\s*\(.*\)\s*$/, "").replace(/[:.,;]+$/, "").trim();
+    const s = raw.replace(/[*_`]/g, "").replace(/^\s*(?:[A-Za-z]|\d{1,2})[.)]\s+/, "").replace(/\s*\(.*\)\s*$/, "").replace(/[:.,;]+$/, "").trim();
     if (!s || s.length > 40 || !/^[A-Z0-9]/.test(s)) return;
+    if ((s.match(/\(/g) ?? []).length !== (s.match(/\)/g) ?? []).length) return;
     const words = s.split(/\s+/);
     if (words.length > 4) return;
+    if (words.slice(1).some((w) => /^[a-z]/.test(w) && !/[.\d]/.test(w))) return;
+    if (/^(what|how|why|where|which|who|yes|no)\b/i.test(s)) return;
     if (NOT_PRODUCTS.has(s.toLowerCase())) return;
     if (/^(the|a|an|if|for|when|best|most|use|choose|go|start|avoid|skip|consider|try|pick)\b/i.test(s)) return;
     if (/^\d+([.,]\d+)?\s*(%|\$|€|£|users?|seats?|months?|days?)?$/i.test(s) || /^[$€£]/.test(s)) return;
