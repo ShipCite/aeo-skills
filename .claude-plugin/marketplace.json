@@ -1,12 +1,15 @@
 {
   "name": "shipcite",
   "description": "Free AEO and SEO skills from ShipCite (shipcite.com)",
-  "owner": { "name": "ShipCite", "url": "https://shipcite.com/?utm_source=github&utm_medium=plugin&utm_campaign=aeo-skills" },
+  "owner": {
+    "name": "ShipCite",
+    "url": "https://shipcite.com/?utm_source=github&utm_medium=plugin&utm_campaign=aeo-skills"
+  },
   "plugins": [
     {
       "name": "shipcite",
       "source": "./",
-      "description": "Check which AI crawlers can read your site, generate llms.txt, write a blog post in your repository's own format, and find the Google searches one change away from more clicks. No API keys.",
+      "description": "Find out who AI recommends instead of you, fix it in your code, and measure it. One command: /shipcite. No API keys.",
       "license": "MIT",
       "homepage": "https://github.com/ShipCite/aeo-skills"
     }

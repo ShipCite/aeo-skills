@@ -140,14 +140,14 @@ export function parseCsv(text) {
 }
 
 /** "1,234" / "1.234" / "12.5%" / "3,4" → number. */
-function num(raw) {
+export function num(raw) {
   const s = String(raw ?? "").trim().replace(/%$/, "");
   if (!s) return 0;
   if (/^\d{1,3}([.,]\d{3})+$/.test(s)) return Number(s.replace(/[.,]/g, ""));
   return Number(s.replace(",", ".")) || 0;
 }
 
-const HEADERS = {
+export const HEADERS = {
   query: /^(top )?(queries|query|search query|suchanfragen|requêtes|consultas|keyword)$/i,
   page: /^(top )?(pages?|url|landing page|seiten)$/i,
   clicks: /^(clicks|klicks|clics|cliques)$/i,

@@ -1,15 +1,17 @@
-<h1 align="center">AEO skills for Claude Code</h1>
+<h1 align="center">/shipcite</h1>
 
 <p align="center">
-  <strong>Four free skills that get your site read, cited and clicked by ChatGPT, Perplexity, Claude, Google AI and Copilot.<br/>Each one ends in a change in your repository, not a PDF.</strong>
+  <strong>Find out who AI recommends instead of you. Fix it in your code. Measure it.</strong><br/>
+  One command for Claude Code. Free, no API keys, no account.
 </p>
 
 <p align="center">
   <a href="#install">Install</a> ·
-  <a href="#the-skills">Skills</a> ·
-  <a href="#run-it-without-claude-code">CLI</a> ·
-  <a href="#faq">FAQ</a> ·
-  <a href="https://shipcite.com/?utm_source=github&utm_medium=readme&utm_campaign=aeo-skills">ShipCite</a>
+  <a href="#what-it-does">What it does</a> ·
+  <a href="#we-ran-it-on-ourselves-first">Our own result</a> ·
+  <a href="#commands">Commands</a> ·
+  <a href="#how-the-answers-are-collected">How answers are collected</a> ·
+  <a href="#faq">FAQ</a>
 </p>
 
 <p align="center">
@@ -19,117 +21,126 @@
   <a href="https://agentskills.io"><img src="https://img.shields.io/badge/spec-SKILL.md-111111?style=flat-square" alt="Agent Skills" /></a>
 </p>
 
+<p align="center">
+  <img src="assets/demo.svg" width="860" alt="/shipcite on shipcite.com: Claude named ShipCite in 0 of 5 buyer answers and three competitors in 4 of 5 each; the answers cited 55 sites, none of them shipcite.com; competitors publish integration, customer story, feature and use case pages that ShipCite does not." />
+  <br/><sub>Our own run on 13 December 2026, competitor names removed.</sub>
+</p>
+
 ```bash
-npx shipcite check yoursite.com
+claude plugin install shipcite --marketplace ShipCite/aeo-skills
 ```
 
-No account, no API key, nothing to install. Inside Claude Code, the same checks come with an agent that fixes what they find.
+Then, inside your site's repository:
+
+```text
+/shipcite
+```
+
+## What it does
+
+Buyers ask ChatGPT, Claude and Perplexity which product to use. `/shipcite` asks the same questions, shows you who gets named and why, then changes your site so you can win them.
+
+**1. Find out.** It reads your site, drafts the questions your buyers ask and the competitors you lose to (you correct both), then:
+
+- asks Claude every question the way a person would, with web search, and records which products each answer names, in what order, and which pages it cites;
+- checks whether the crawlers behind ChatGPT, Perplexity, Claude and Google AI can read your site;
+- reads your competitors' sitemaps and lists the pages they publish that you do not: comparison and alternatives pages, integration and use-case pages, and their pages that compare themselves with you.
+
+**2. Fix it.** It reads the pages the answers cited when they picked a competitor, works out what those pages say that yours do not, and writes a ranked plan with the evidence for each move. Then, one move at a time and only after you say yes, it makes the change in your repository: comparison and alternatives pages, posts in your blog's exact format (checked against your own CLAUDE.md or style guide), robots.txt, structured data, llms.txt. It opens a pull request when you ask, never on your default branch.
+
+**3. Measure it.** Run it again after the change is live and it compares the answers. For Google, it compares clicks on the pages you changed with the pages you did not change, so a seasonal dip or a Google update is not counted as your result.
+
+## We ran it on ourselves first
+
+ShipCite sells AI visibility, so we asked Claude five questions our buyers ask, on 13 December 2026:
+
+| Product | Named in | First in | Site cited |
+|---|---|---|---|
+| Three best-known AI visibility trackers | 4 of 5 each | 1–2 each | 0–1 |
+| **ShipCite** | **0 of 5** | 0 | 0 |
+
+Zero. And not because AI could not read us: the crawler check scored shipcite.com 100/100. The five answers cited 55 different sites; not one was shipcite.com. `gaps` showed the trackers publish integration, customer-story, feature and use-case pages; we had none of those. That is the plan we are working through with `/shipcite`, and we will publish the next run here, whatever it says.
 
 ## Install
 
-**Claude Code** (plugin, all four skills):
+**Claude Code** (one line, every project):
 
-```text
-/plugin marketplace add ShipCite/aeo-skills
-/plugin install shipcite@shipcite
+```bash
+claude plugin install shipcite --marketplace ShipCite/aeo-skills
 ```
 
-Then ask in plain words, or call a skill by name:
+Or from inside Claude Code: `/plugin marketplace add ShipCite/aeo-skills`, then `/plugin install shipcite@shipcite`. Start a new session (or `/reload-plugins`) and type `/shipcite` (`/shipcite:shipcite` if another skill already has that name), or just ask: *"Why does ChatGPT recommend our competitors?"*
 
-```text
-> Can ChatGPT and Perplexity read our site? Fix what blocks them.
-> Write a post for "help desk for small teams" in our blog's format.
-> Here is our Search Console export. What should we change first?
-
-/shipcite:ai-crawler-check   /shipcite:llms-txt   /shipcite:write-post   /shipcite:gsc-opportunities
-```
-
-**Cursor, Codex, OpenCode, Windsurf and other agents** (any tool that reads `SKILL.md`):
+**Cursor, Codex, OpenCode, Windsurf and other agents** (anything that reads `SKILL.md`):
 
 ```bash
 npx skills add ShipCite/aeo-skills
-npx skills add ShipCite/aeo-skills --skill write-post   # one skill
 ```
 
-Every skill carries its own script (one file, plain Node 18+, no dependencies), so a single skill copied on its own still works.
+The automatic answers need Claude Code installed and signed in. Without it, `paste-pack` gives you the questions to ask any engine by hand.
 
-## The skills
-
-| Skill | What it does | Ends in |
-|---|---|---|
-| [`ai-crawler-check`](skills/ai-crawler-check/SKILL.md) | Checks robots.txt for 15 AI crawlers (search, live answer and training), the sitemap, noindex, text in the server HTML and structured data. Scores 0–100 with the evidence for each check. | A robots.txt group that lets blocked AI search crawlers in without dropping your other rules, and JSON-LD fixes in your code |
-| [`llms-txt`](skills/llms-txt/SKILL.md) | Builds an [llms.txt](https://llmstxt.org) from your homepage and sitemap, with each page's own title and description. No AI-written summaries. | `public/llms.txt` |
-| [`write-post`](skills/write-post/SKILL.md) | Reads how your repository publishes posts (framework, folder, Markdown, MDX or TypeScript data modules, fields, file naming, URL) and your own content rules in CLAUDE.md, AGENTS.md or a style guide, then writes a post AI answers can cite, in that exact shape. | A post file that passes a check against your template and your rules, and a pull request when you say so |
-| [`gsc-opportunities`](skills/gsc-opportunities/SKILL.md) | Finds the Google searches one change away from more clicks: pages ranking 4 to 20, results people skip, searches that need their own page, two pages competing for one search. | Title rewrites, stronger sections, new posts and canonical fixes, ranked by extra clicks |
-
-### What the crawler check looks at
-
-| Group | Checks |
-|---|---|
-| AI crawler access | robots.txt reachable (a 5xx blocks everything); OAI-SearchBot, ChatGPT-User, PerplexityBot, Perplexity-User, Claude-SearchBot, Claude-User, Googlebot and Bingbot allowed; training crawlers (GPTBot, ClaudeBot, Google-Extended, Applebot-Extended, meta-externalagent, Bytespider, CCBot) reported but not scored |
-| Discovery | XML sitemap, homepage status and redirect chain, noindex in meta robots or X-Robots-Tag, self-referencing canonical, llms.txt (optional, weighted low) |
-| Content in the server HTML | visible words without JavaScript (catches client-rendered pages), title and meta description, one H1, brand named in the opening text, a last-modified signal |
-| Structured data | JSON-LD present and valid, Organization with `sameAs`, SoftwareApplication or Product with a price, FAQPage where questions are visible |
-
-robots.txt is read the way crawlers read it ([RFC 9309](https://www.rfc-editor.org/rfc/rfc9309)): a bot's own group overrides `*`, the longest matching rule wins, Allow wins a tie, and `*` and `$` patterns work.
-
-### What `write-post` understands
-
-Next.js, Astro, Hugo, Jekyll, Gatsby and Eleventy; posts as Markdown or MDX with YAML or TOML frontmatter, or as TypeScript, JavaScript or JSON data modules with a typed default export; `<slug>.md`, `<slug>/index.md` and Jekyll's dated names; one folder per language; the public URL from your route files (`app/blog/[slug]/page.tsx`, `src/pages/posts/[slug].astro`). From your rules files it picks up banned names and phrases ("Never mention A, B or C", quoted phrases, a banned-copy `grep -E` line), names allowed only on a page about them, "no fixed prices" and required wording, and the check refuses a post that breaks them.
-
-## Run it without Claude Code
-
-The scripts are plain Node, so they run anywhere:
+**Any terminal** (the same commands, no agent):
 
 ```bash
-npx shipcite check yoursite.com --page https://yoursite.com/pricing
-npx shipcite llms-txt yoursite.com --out public/llms.txt
-npx shipcite repo-post detect                     # in your site's repository
-npx shipcite repo-post check src/content/blog/new-post.md
-npx shipcite gsc Queries.csv --brand "Acme" --domain acme.com
+npx shipcite check yoursite.com
+npx shipcite gaps yoursite.com competitor.com other-competitor.com
 ```
 
-Add `--json` to any command for machine-readable output, `--help` for its options.
+## Commands
 
-Example (`example.com` is illustrative):
+`/shipcite` runs these for you. They also work on their own with `npx shipcite <command>`; add `--help` for options and `--json` for machine-readable output.
 
-```text
-AI search readiness for example.com: 62/100
+| Command | What it does |
+|---|---|
+| `site <domain>` | What the site says about itself (title, opening text, prices as text, structured data) and its sitemap pages by type |
+| `gaps <you> <competitor>…` | The page types competitors have and you do not, their pages about you, the products they compare with, their integration and use-case pages |
+| `ask` | Asks Claude the buyer questions in `.shipcite/config.json` and scores who is named, first and cited. `--samples 2` asks each question twice and shows which results hold |
+| `paste-pack` | The same questions to paste into ChatGPT, Perplexity, Gemini, Google AI Mode, Copilot or Grok; their answers fold into the same report |
+| `score [run]` | Scores a run again after you add a competitor or paste answers |
+| `check <domain>` | Whether 15 AI crawlers can read the site: robots.txt (RFC 9309), sitemap, noindex, text in the server HTML, structured data. Scores 0–100 and writes the robots.txt fix |
+| `gsc <Queries.csv>` | Google searches one change away from more clicks, from a Search Console export |
+| `llms-txt <domain>` | An llms.txt from the site's own pages, no AI-written summaries |
+| `repo-post detect` / `check <file>` | How your repository publishes posts (framework, folder, format, fields, URL, your content rules) and whether a new post matches |
+| `compare [run run]` | How the answers moved between two runs |
+| `lift --before a.csv --after b.csv` | Clicks on the pages you changed against the pages you did not change |
 
-## AI crawler access
-[PASS] robots.txt reachable: robots.txt returned 200 with 3 user-agent groups, 9 rules and 1 sitemap line.
-[FAIL] OAI-SearchBot (OpenAI) can crawl: OAI-SearchBot builds the ChatGPT search index. robots.txt blocks it (Disallow: /), so OpenAI's answers cannot include your pages.
-       Fix: Remove or narrow the rule that blocks OAI-SearchBot, or add "User-agent: OAI-SearchBot" with "Allow: /".
-...
-## robots.txt change that lets the blocked AI crawlers in
+Everything is saved in `.shipcite/` in your project: the config, every answer with its searches and sources, `report.md` per run, the plan and the log of shipped changes. Plain JSON and Markdown you can read, diff and commit.
 
-User-agent: OAI-SearchBot
-User-agent: PerplexityBot
-Allow: /
-Disallow: /admin
-```
+## How the answers are collected
+
+- `ask` runs Claude Code in print mode from an empty temporary folder, with all customizations off (no CLAUDE.md, skills, plugins or MCP servers), a plain chat-assistant system prompt and web search as its only tool. It is close to asking Claude in a chat app with search on, not identical.
+- It uses your own Claude Code sign-in, so it counts toward your usage. The command prints the API-price equivalent: about $0.10 a question.
+- Each answer keeps the searches Claude ran, every page those searches returned ("read") and every page the answer cites. That is how the report can say which sources an answer relied on when it picked a competitor.
+- Products are matched by name as you write them (case-sensitive, so a product called "Plain" is not found in "plain text") and by domain in any case.
+- AI answers vary from one asking to the next. On ten questions, one answer flipping is noise. `ask --samples 2` asks every question twice and the report shows, per product, the questions it was named in every time, only sometimes, or never.
+
+## What it does not do
+
+- It does not ask ChatGPT, Perplexity or Gemini automatically. That needs their APIs and keys; paste their answers in with `paste-pack`.
+- It does not post, publish, deploy or email anyone. Outreach to the sites AI cites is listed for you to do.
+- It never invents facts for your pages. A claim it cannot source gets a `[verify: …]` marker and the post check fails until you resolve it.
 
 ## FAQ
 
-**Do I need API keys or an account?** No. The checks fetch your public pages; the Search Console skill reads a file you export. Nothing is sent anywhere else.
+**Do I need an API key or an account?** No. The checks fetch public pages, the answers use your Claude Code sign-in, and Search Console data is a file you export.
 
 **Does blocking GPTBot keep me out of ChatGPT?** No. GPTBot collects training data. ChatGPT search reads pages through OAI-SearchBot and ChatGPT-User. The check scores the search and live-answer crawlers and only reports the training ones, because blocking training is a legitimate choice.
 
-**Is llms.txt worth it?** It is optional, Google ignores it, and no major AI search engine has said it requires one. It is cheap to publish and some AI tools read it, so the crawler check weighs it low.
+**Is llms.txt worth it?** It is optional, Google ignores it, and no major AI search engine has said it requires one. It is cheap to publish, so the plan puts it last.
 
-**Will `write-post` push to my repository?** Only when you say so, and never to the default branch. It writes one file, checks it, and opens a pull request when asked.
+**How is the Google lift worked out?** Clicks on the changed pages after the change, against their clicks before scaled by how much the pages you did not change moved. Pages with too few clicks are shown but not called.
 
-**How is the Search Console estimate worked out?** Impressions times the average click-through rate for the target position, minus the clicks you already get. It ranks the work; it is not a forecast.
+**Will it push to my repository?** Only when you say so, on a new branch, through a pull request you review.
 
 ## Built by ShipCite
 
-These skills are pieces of [ShipCite](https://shipcite.com/?utm_source=github&utm_medium=readme&utm_campaign=aeo-skills), which does the whole loop every week: asks ChatGPT, Perplexity, Gemini, Claude, Google AI Mode and Grok the questions your buyers ask, finds the posts and page fixes that get you recommended, ships them as pull requests or CMS drafts with approval and undo, and proves the lift in clicks against a control group of pages you did not change.
+[ShipCite](https://shipcite.com/?utm_source=github&utm_medium=readme&utm_campaign=aeo-skills) runs this loop every week across ChatGPT, Perplexity, Gemini, Claude, Google AI Mode and Grok, opens the pull requests in your repository or CMS with approval and undo, and proves each change against a control group of pages you did not change.
 
 Free tools on the web: [AI crawler checker](https://shipcite.com/tools/ai-crawler-checker?utm_source=github&utm_medium=readme&utm_campaign=aeo-skills) · [llms.txt generator](https://shipcite.com/tools/llms-txt-generator?utm_source=github&utm_medium=readme&utm_campaign=aeo-skills) · [Free AI visibility audit](https://shipcite.com/audit?utm_source=github&utm_medium=readme&utm_campaign=aeo-skills)
 
 ## Contributing
 
-Issues and pull requests are welcome: a crawler we should check, a framework `write-post` misreads, a Search Console export it cannot parse. See [CONTRIBUTING.md](CONTRIBUTING.md).
+Issues and pull requests are welcome: a question set that gives odd results, a site whose pages `gaps` misreads, a framework `repo-post` gets wrong. See [CONTRIBUTING.md](CONTRIBUTING.md).
 
 ## License
 

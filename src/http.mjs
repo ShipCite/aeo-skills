@@ -3,7 +3,7 @@
  * final URL and how many hops it took. Uses the fetch built into Node 18+; no dependencies.
  */
 
-export const USER_AGENT = "Mozilla/5.0 (compatible; ShipCiteAEO/0.1; +https://github.com/ShipCite/aeo-skills)";
+export const USER_AGENT = "Mozilla/5.0 (compatible; ShipCiteAEO/0.2; +https://github.com/ShipCite/aeo-skills)";
 
 /**
  * @param {string} url

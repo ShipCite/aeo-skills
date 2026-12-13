@@ -8,7 +8,7 @@ import { brandFromDomain, get } from "./http.mjs";
 const locs = (xml) => [...xml.matchAll(/<loc>\s*([^<\s]+)\s*<\/loc>/gi)].map((m) => m[1].replace(/&amp;/g, "&"));
 
 /** Page URLs from the sitemap (following one level of sitemap index). */
-async function sitemapUrls(origin) {
+export async function sitemapUrls(origin) {
   const robots = await get(`${origin}/robots.txt`, { maxBytes: 500_000 });
   const declared = robots.ok && robots.status === 200 ? [...robots.text.matchAll(/^\s*sitemap:\s*(\S+)/gim)].map((m) => m[1]) : [];
   for (const candidate of [...new Set([...declared.slice(0, 2), `${origin}/sitemap.xml`])]) {
@@ -28,7 +28,8 @@ async function sitemapUrls(origin) {
   return [];
 }
 
-const LOCALE_PREFIX = /^\/[a-z]{2}(?:-[a-z]{2,4})?(?:\/|$)/i;
+/** A language folder (/de, /pt-br, /zh-hans): real language codes only, so /vs/ and /ai/ are not taken for one. */
+export const LOCALE_PREFIX = /^\/(?:en|de|fr|es|pt|it|nl|pl|sv|da|no|nb|fi|ja|ko|zh|ru|tr|ar|he|cs|hu|ro|uk|el|id|th|vi|ms|hi|bg|hr|sk|sl|lt|lv|et|ca|sr)(?:[-_][a-z]{2,4})?(?:\/|$)/i;
 const SKIP_PATH = /^\/(login|log-in|signin|sign-in|signup|sign-up|register|logout|account|cart|checkout|search|thank-you|thanks)(\/|$)/i;
 
 const clean = (s, max) => squash(s ?? "").slice(0, max);

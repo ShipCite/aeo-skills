@@ -1,0 +1,40 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="920" height="560" viewBox="0 0 920 560" role="img" aria-labelledby="t d">
+  <title id="t">/shipcite run on shipcite.com</title>
+  <desc id="d">A terminal running /shipcite on shipcite.com on 13 December 2026. Claude was asked five buyer questions with web search. ShipCite was named in 0 of 5 answers; three competitors were named in 4 of 5 each. The answers cited 55 sites, none of them shipcite.com. Competitors publish integration, customer story, feature and use case pages that ShipCite does not.</desc>
+  <style>
+    .m { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, "Liberation Mono", monospace; font-size: 14.5px; fill: #E9E4D8; }
+    .q { fill: #8F887A; }
+    .g { fill: #FFC629; }
+    .b { font-weight: 700; }
+    .r { fill: #F08A7E; }
+    .k { fill: #A7D49B; }
+  </style>
+  <rect x="0.5" y="0.5" width="919" height="559" rx="16" fill="#16140F" stroke="#2E2A22"/>
+  <circle cx="26" cy="24" r="6" fill="#3A352B"/>
+  <circle cx="46" cy="24" r="6" fill="#3A352B"/>
+  <circle cx="66" cy="24" r="6" fill="#3A352B"/>
+  <text x="460" y="29" text-anchor="middle" class="m q" style="font-size:13px">claude — shipcite.com</text>
+  <line x1="0" y1="46" x2="920" y2="46" stroke="#2E2A22"/>
+
+  <text x="28" y="82" class="m"><tspan class="g b">&gt;</tspan> /shipcite shipcite.com</text>
+  <text x="46" y="114" class="m q">Asked Claude 5 buyer questions with web search · read 3 competitors' sitemaps</text>
+
+  <text x="46" y="152" class="m b">ShipCite is named in <tspan class="r">0 of 5</tspan> answers. Three competitors in <tspan class="k">4 of 5</tspan> each.</text>
+
+  <text y="192" class="m q"><tspan x="46">Product</tspan><tspan x="210">Named</tspan><tspan x="310">First</tspan><tspan x="390">Site cited</tspan></text>
+  <text y="218" class="m"><tspan x="46">Competitor A</tspan><tspan x="210">4 of 5</tspan><tspan x="310">2</tspan><tspan x="390">0</tspan></text>
+  <text y="242" class="m"><tspan x="46">Competitor B</tspan><tspan x="210">4 of 5</tspan><tspan x="310">1</tspan><tspan x="390">0</tspan></text>
+  <text y="266" class="m"><tspan x="46">Competitor C</tspan><tspan x="210">4 of 5</tspan><tspan x="310">1</tspan><tspan x="390">1</tspan></text>
+  <rect x="38" y="274" width="470" height="24" rx="6" fill="#FFC629" fill-opacity="0.14"/>
+  <text y="292" class="m b g"><tspan x="46">ShipCite</tspan><tspan x="210">0 of 5</tspan><tspan x="310">0</tspan><tspan x="390">0</tspan></text>
+
+  <text x="46" y="334" class="m">The 5 answers cited <tspan class="b">55 sites</tspan>. Not one was shipcite.com.</text>
+
+  <text x="46" y="372" class="m q">Pages competitors publish and you do not</text>
+  <text y="398" class="m"><tspan x="46" class="g">[1]</tspan><tspan x="86">Integration pages</tspan><tspan x="310" class="r">you 0</tspan><tspan x="390">up to 50</tspan></text>
+  <text y="422" class="m"><tspan x="46" class="g">[2]</tspan><tspan x="86">Customer stories</tspan><tspan x="310" class="r">you 0</tspan><tspan x="390">up to 25</tspan></text>
+  <text y="446" class="m"><tspan x="46" class="g">[3]</tspan><tspan x="86">Feature pages</tspan><tspan x="310" class="r">you 0</tspan><tspan x="390">up to 25</tspan></text>
+  <text y="470" class="m"><tspan x="46" class="g">[4]</tspan><tspan x="86">Use case pages</tspan><tspan x="310" class="r">you 0</tspan><tspan x="390">up to 7</tspan></text>
+
+  <text x="28" y="512" class="m"><tspan class="g b">&gt;</tspan> Writing the plan · fixes ship as a pull request after your yes<tspan class="g">▍</tspan></text>
+</svg>

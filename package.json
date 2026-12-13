@@ -1,7 +1,7 @@
 {
   "name": "shipcite",
-  "version": "0.1.0",
-  "description": "Free AEO and SEO checks for Claude Code and the terminal: AI crawler access, llms.txt, blog posts in your repo's own format, Search Console opportunities. No API keys.",
+  "version": "0.2.0",
+  "description": "Find out who AI recommends instead of you, fix it in your code, and measure it. One /shipcite command: asks Claude your buyers' questions with web search, checks AI crawler access, compares your pages with competitors', writes pages and posts in your repo's own format, and measures the lift against pages you did not change. No API keys.",
   "type": "module",
   "bin": {
     "shipcite": "bin/shipcite.mjs"
@@ -23,16 +23,20 @@
   },
   "keywords": [
     "aeo",
-    "geo",
-    "seo",
-    "llms-txt",
-    "robots-txt",
-    "ai-crawlers",
-    "search-console",
-    "claude-code",
     "agent-skills",
+    "ai-crawlers",
+    "ai-visibility",
+    "answer-engine-optimization",
     "chatgpt",
-    "perplexity"
+    "claude-code",
+    "competitor-analysis",
+    "generative-engine-optimization",
+    "geo",
+    "llms-txt",
+    "perplexity",
+    "robots-txt",
+    "search-console",
+    "seo"
   ],
   "homepage": "https://github.com/ShipCite/aeo-skills#readme",
   "repository": {

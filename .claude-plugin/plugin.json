@@ -1,7 +1,7 @@
 {
   "name": "shipcite",
-  "version": "0.1.0",
-  "description": "Free AEO and SEO skills from ShipCite: check which AI crawlers can read your site, generate llms.txt, write a blog post in your repository's own format, and find the Google searches one change away from more clicks. No API keys.",
+  "version": "0.2.0",
+  "description": "Find out who AI recommends instead of you, fix it in your code, and measure it. One /shipcite command: asks Claude your buyers' questions with web search, checks AI crawler access, compares your pages with competitors', writes pages and posts in your repo's own format, and measures the lift against pages you did not change. No API keys.",
   "author": {
     "name": "ShipCite",
     "url": "https://shipcite.com/?utm_source=github&utm_medium=plugin&utm_campaign=aeo-skills"
@@ -9,5 +9,14 @@
   "homepage": "https://github.com/ShipCite/aeo-skills",
   "repository": "https://github.com/ShipCite/aeo-skills",
   "license": "MIT",
-  "keywords": ["aeo", "geo", "seo", "ai-search", "llms-txt", "robots-txt", "search-console", "claude-code"]
+  "keywords": [
+    "aeo",
+    "geo",
+    "seo",
+    "ai-search",
+    "llms-txt",
+    "robots-txt",
+    "search-console",
+    "claude-code"
+  ]
 }
