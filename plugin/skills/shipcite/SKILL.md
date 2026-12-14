@@ -8,10 +8,10 @@ license: MIT
 
 Buyers ask AI which product to use. This skill finds out what AI answers today, works out why the products it names win, changes the site so it can win the same questions, and checks later whether that worked. Every finding comes with its evidence, and the work ends in changes in the repository, not in a report.
 
-All commands run one script in this skill's folder (Node 18+, no install, no API keys):
+All commands run the `shipcite` npm package, pinned to the version this skill was written for (Node 18+, no dependencies, no API keys; open source at github.com/ShipCite/aeo-skills):
 
 ```bash
-node "<this skill's base directory>/scripts/shipcite.mjs" <command> [options]
+npx -y shipcite@0.2.0 <command> [options]
 ```
 
 Below, `shipcite <command>` is short for that line. Run it from the user's project root: it keeps its state in `.shipcite/` there. `shipcite <command> --help` prints the options of any command.

@@ -1,31 +1,27 @@
 /**
- * Bundles every command into one file with no dependencies, inside the skill's own folder, so the
- * skill copied on its own (`npx skills add ShipCite/aeo-skills`) still works.
- * `node scripts/build.mjs --check` fails when the bundle is out of date (CI runs it).
+ * The /shipcite skill runs the published npm package at a pinned version (`npx -y shipcite@X`), so the
+ * plugin folder holds only Markdown and manifests, as the Claude plugin directory requires.
+ * `npm run build` writes package.json's version into the skill and the plugin manifest;
+ * `npm run check` fails when they differ (CI runs it), so a release never ships a stale pin.
  */
-import { build } from "esbuild";
-import { chmod, readFile, writeFile } from "node:fs/promises";
+import { readFile, writeFile } from "node:fs/promises";
 
-const outfile = "skills/shipcite/scripts/shipcite.mjs";
-const result = await build({
-  stdin: { contents: `import { main } from "./src/cli/main.mjs";\nawait main(process.argv.slice(2));\n`, resolveDir: ".", sourcefile: "shipcite-entry.mjs" },
-  bundle: true,
-  platform: "node",
-  format: "esm",
-  target: "node18",
-  write: false,
-  legalComments: "none",
-  banner: { js: `#!/usr/bin/env node\n// Built from src/ by scripts/build.mjs. Edit the source, not this file.\n// MIT License. https://github.com/ShipCite/aeo-skills` },
-});
-const code = result.outputFiles[0].text;
-if (process.argv.includes("--check")) {
-  const current = await readFile(outfile, "utf8").catch(() => "");
-  if (current !== code) {
-    console.error(`${outfile} is out of date: run npm run build.`);
+const { version } = JSON.parse(await readFile("package.json", "utf8"));
+const files = {
+  "plugin/skills/shipcite/SKILL.md": [/npx -y shipcite@[0-9][^\s`]*/g, `npx -y shipcite@${version}`],
+  "plugin/.claude-plugin/plugin.json": [/"version": "[^"]*"/, `"version": "${version}"`],
+};
+const check = process.argv.includes("--check");
+for (const [file, [pattern, wanted]] of Object.entries(files)) {
+  const text = await readFile(file, "utf8");
+  const next = text.replace(pattern, wanted);
+  if (!pattern.test(text)) throw new Error(`${file}: no version to pin`);
+  if (next === text) continue;
+  if (check) {
+    console.error(`${file} does not match package.json ${version}: run npm run build.`);
     process.exitCode = 1;
+  } else {
+    await writeFile(file, next);
+    console.log(`${file} → ${version}`);
   }
-} else {
-  await writeFile(outfile, code);
-  await chmod(outfile, 0o755);
-  console.log(`${outfile} (${(code.length / 1024).toFixed(1)} KB)`);
 }

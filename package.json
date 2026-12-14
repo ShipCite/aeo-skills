@@ -9,7 +9,7 @@
   "files": [
     "bin",
     "src",
-    "skills",
+    "plugin",
     "README.md",
     "LICENSE"
   ],
@@ -45,8 +45,5 @@
   },
   "bugs": "https://github.com/ShipCite/aeo-skills/issues",
   "author": "ShipCite (https://shipcite.com)",
-  "license": "MIT",
-  "devDependencies": {
-    "esbuild": "^0.28.2"
-  }
+  "license": "MIT"
 }
