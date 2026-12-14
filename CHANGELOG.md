@@ -1,5 +1,11 @@
 # Changelog
 
+## Unreleased
+
+- The plugin lives in `plugin/`, holding only the skill's Markdown and the manifest, so it can be listed in the Claude plugin directory. The install command is unchanged.
+- The skill runs the published npm package at a pinned version (`npx -y shipcite@0.2.0`) instead of a bundled copy of the same code. `npm run check` fails when the pin and `package.json` differ.
+- Repository scans skip every hidden folder instead of a fixed list.
+
 ## 0.2.0 (2026-12-13)
 
 One command, `/shipcite`, replaces the four separate skills and runs the whole loop: find out who AI recommends, fix it in the repository, measure it.
