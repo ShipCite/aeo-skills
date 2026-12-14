@@ -8,7 +8,7 @@
   "plugins": [
     {
       "name": "shipcite",
-      "source": "./",
+      "source": "./plugin",
       "description": "Find out who AI recommends instead of you, fix it in your code, and measure it. One command: /shipcite. No API keys.",
       "license": "MIT",
       "homepage": "https://github.com/ShipCite/aeo-skills"

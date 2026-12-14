@@ -2360,7 +2360,7 @@ async function listFiles(root, max = 4e4) {
       const abs = join4(dir, e.name);
       const rel = relative(root, abs).split(sep).join("/");
       if (e.isDirectory()) {
-        if (/^(node_modules|\.git|\.next|\.next-.*|dist|build|out|\.astro|\.vercel|\.turbo|coverage|vendor|\.cache|\.claude)$/.test(e.name)) continue;
+        if (e.name.startsWith(".") || /^(node_modules|dist|build|out|coverage|vendor)$/.test(e.name)) continue;
         await walk(abs);
       } else if (e.isFile()) out.push(rel);
       if (out.length >= max) return;
@@ -2432,7 +2432,7 @@ function namingOf(files) {
 var SKIP_DIR, BLOGGY, LOCALE, EXTS, FRAMEWORK_LABEL, FORMAT_NAME, dirname, basename2;
 var init_conventions = __esm({
   "src/conventions.mjs"() {
-    SKIP_DIR = /(^|\/)(node_modules|dist|build|out|\.next|\.astro|\.vercel|\.git|\.github|vendor|coverage|public|static|assets|__tests__|tests?|fixtures|e2e|scripts|\.changeset)(\/|$)/;
+    SKIP_DIR = /(^|\/)(\.[^/]*|node_modules|dist|build|out|vendor|coverage|public|static|assets|__tests__|tests?|fixtures|e2e|scripts)(\/|$)/;
     BLOGGY = /^(blog|blogs|posts?|articles?|guides?|news|journal|stories|insights|updates|_posts)$|blog|posts?$/i;
     LOCALE = /^[a-z]{2}(?:[-_][A-Za-z]{2,4})?$/;
     EXTS = ["md", "mdx", "markdown", "ts", "js", "json"];

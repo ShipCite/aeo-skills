@@ -6,7 +6,7 @@
 import { build } from "esbuild";
 import { chmod, readFile, writeFile } from "node:fs/promises";
 
-const outfile = "skills/shipcite/scripts/shipcite.mjs";
+const outfile = "plugin/skills/shipcite/scripts/shipcite.mjs";
 const result = await build({
   stdin: { contents: `import { main } from "./src/cli/main.mjs";\nawait main(process.argv.slice(2));\n`, resolveDir: ".", sourcefile: "shipcite-entry.mjs" },
   bundle: true,

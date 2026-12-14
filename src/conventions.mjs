@@ -9,7 +9,7 @@ import { execFile } from "node:child_process";
 import { readdir, readFile, stat } from "node:fs/promises";
 import { join, relative, sep } from "node:path";
 
-const SKIP_DIR = /(^|\/)(node_modules|dist|build|out|\.next|\.astro|\.vercel|\.git|\.github|vendor|coverage|public|static|assets|__tests__|tests?|fixtures|e2e|scripts|\.changeset)(\/|$)/;
+const SKIP_DIR = /(^|\/)(\.[^/]*|node_modules|dist|build|out|vendor|coverage|public|static|assets|__tests__|tests?|fixtures|e2e|scripts)(\/|$)/;
 const BLOGGY = /^(blog|blogs|posts?|articles?|guides?|news|journal|stories|insights|updates|_posts)$|blog|posts?$/i;
 const LOCALE = /^[a-z]{2}(?:[-_][A-Za-z]{2,4})?$/;
 const EXTS = ["md", "mdx", "markdown", "ts", "js", "json"];
@@ -342,7 +342,7 @@ export async function listFiles(root, max = 40_000) {
       const abs = join(dir, e.name);
       const rel = relative(root, abs).split(sep).join("/");
       if (e.isDirectory()) {
-        if (/^(node_modules|\.git|\.next|\.next-.*|dist|build|out|\.astro|\.vercel|\.turbo|coverage|vendor|\.cache|\.claude)$/.test(e.name)) continue;
+        if (e.name.startsWith(".") || /^(node_modules|dist|build|out|coverage|vendor)$/.test(e.name)) continue;
         await walk(abs);
       } else if (e.isFile()) out.push(rel);
       if (out.length >= max) return;
