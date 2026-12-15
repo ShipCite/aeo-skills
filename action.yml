@@ -1,0 +1,117 @@
+# A composite action: https://docs.github.com/en/actions/reference/workflows-and-actions/metadata-syntax
+# (inputs are read through `env:`, never interpolated into a script:
+#  https://docs.github.com/en/actions/reference/security/secure-use)
+name: ShipCite SEO check
+description: Comments on a pull request with the SEO problems it introduces or fixes, read from the source without building. Fails only on new problems. No API keys.
+author: ShipCite
+branding:
+  icon: search
+  color: yellow
+
+inputs:
+  fail-on:
+    description: 'Fail when the change introduces a failing check ("fail", the default) or a warning as well ("warn").'
+    required: false
+    default: fail
+  only:
+    description: "Check groups to run, comma separated: meta, sitemap, robots, schema, hreflang, images, links, performance, ai. Empty runs them all."
+    required: false
+    default: ""
+  working-directory:
+    description: "The folder of the site inside the repository."
+    required: false
+    default: "."
+  comment:
+    description: 'Post the result as one pull-request comment and keep that comment updated ("true" or "false"). Needs the "pull-requests: write" permission.'
+    required: false
+    default: "true"
+  version:
+    description: "The version of the shipcite npm package to run."
+    required: false
+    default: latest
+
+outputs:
+  result:
+    description: '"passed" when the change introduces nothing at or above fail-on, "failed" when it does, "error" when the check could not run.'
+    value: ${{ steps.check.outputs.result }}
+
+runs:
+  using: composite
+  steps:
+    - uses: actions/setup-node@v7
+      with:
+        node-version: 24
+
+    # actions/checkout fetches one commit. The base branch's tip is all the comparison needs.
+    - name: Fetch the base commit
+      if: github.event_name == 'pull_request'
+      shell: bash
+      working-directory: ${{ inputs.working-directory }}
+      env:
+        BASE_REF: ${{ github.base_ref }}
+      run: |
+        # --depth only in a shallow clone: on a full one it would cut the history other steps may need.
+        depth=()
+        if [ "$(git rev-parse --is-shallow-repository)" = "true" ]; then depth=(--depth=1); fi
+        if ! git fetch --no-tags "${depth[@]}" origin "+refs/heads/${BASE_REF}:refs/remotes/origin/${BASE_REF}"; then
+          echo "::warning::The SEO check could not fetch ${BASE_REF}, so it may have nothing to compare with."
+        fi
+
+    # Runs from the runner's temp folder, so an .npmrc in the pull request cannot choose where npx downloads from.
+    - name: SEO check
+      id: check
+      shell: bash
+      env:
+        SHIPCITE_VERSION: ${{ inputs.version }}
+        FAIL_ON: ${{ inputs.fail-on }}
+        ONLY: ${{ inputs.only }}
+        SITE_DIR: ${{ inputs.working-directory }}
+      run: |
+        case "$SHIPCITE_VERSION" in
+          ""|*[!A-Za-z0-9._-]*) echo "::error::version must be an npm version or tag, such as latest or 0.3.0"; exit 2 ;;
+        esac
+        cd "${RUNNER_TEMP}"
+        args=(ci "${GITHUB_WORKSPACE}/${SITE_DIR}" --markdown --fail-on "$FAIL_ON")
+        if [ -n "$ONLY" ]; then args+=(--only "$ONLY"); fi
+        set +e
+        npx --yes "shipcite@${SHIPCITE_VERSION}" "${args[@]}" > "${RUNNER_TEMP}/shipcite-ci.md"
+        status=$?
+        set -e
+        cat "${RUNNER_TEMP}/shipcite-ci.md"
+        echo "status=${status}" >> "$GITHUB_OUTPUT"
+        case "$status" in
+          0) echo "result=passed" >> "$GITHUB_OUTPUT" ;;
+          1) echo "result=failed" >> "$GITHUB_OUTPUT" ;;
+          *) echo "result=error" >> "$GITHUB_OUTPUT" ;;
+        esac
+
+    # One comment, found again by its first line and updated in place.
+    - name: Comment on the pull request
+      if: inputs.comment == 'true' && github.event_name == 'pull_request' && steps.check.outputs.status != '2'
+      shell: bash
+      env:
+        GH_TOKEN: ${{ github.token }}
+        GH_REPO: ${{ github.repository }}
+        PR_NUMBER: ${{ github.event.pull_request.number }}
+      run: |
+        body="${RUNNER_TEMP}/shipcite-ci.md"
+        case "$PR_NUMBER" in ""|*[!0-9]*) exit 0 ;; esac
+        if [ ! -s "$body" ]; then exit 0; fi
+        post() {
+          local id
+          id="$(gh api "repos/${GH_REPO}/issues/${PR_NUMBER}/comments" --paginate --jq '.[] | select(.body | startswith("<!-- shipcite-ci -->")) | .id' | head -n 1)" || return 1
+          if [ -n "$id" ]; then
+            gh api --method PATCH "repos/${GH_REPO}/issues/comments/${id}" -F "body=@${body}" > /dev/null
+          else
+            gh pr comment "$PR_NUMBER" --repo "$GH_REPO" --body-file "$body" > /dev/null
+          fi
+        }
+        if ! post; then
+          echo "::notice::The SEO check could not comment on this pull request. Give the job 'pull-requests: write'; a pull request from a fork gets a read-only token. The result is in the job summary."
+        fi
+
+    - name: Result
+      shell: bash
+      env:
+        STATUS: ${{ steps.check.outputs.status }}
+      run: exit "${STATUS:-2}"

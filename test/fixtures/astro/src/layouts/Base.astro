@@ -1,0 +1,19 @@
+---
+import Nav from "../components/Nav.astro";
+const { title, description } = Astro.props;
+const canonical = new URL(Astro.url.pathname, Astro.site);
+---
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{title}</title>
+    <meta name="description" content={description} />
+    <link rel="canonical" href={canonical} />
+    <meta property="og:image" content="https://tides.test/og.png" />
+  </head>
+  <body>
+    <Nav />
+    <slot />
+  </body>
+</html>
