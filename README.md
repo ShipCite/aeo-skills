@@ -69,7 +69,7 @@ Zero. And not because AI could not read us: the crawler check scored shipcite.co
 claude plugin install shipcite --marketplace ShipCite/aeo-skills
 ```
 
-Or from inside Claude Code: `/plugin marketplace add ShipCite/aeo-skills`, then `/plugin install shipcite@shipcite`. Start a new session (or `/reload-plugins`) and type `/shipcite` (`/shipcite:shipcite` if another skill already has that name), or just ask: *"Why does ChatGPT recommend our competitors?"*
+Or from inside Claude Code: `/plugin marketplace add ShipCite/aeo-skills`, then `/plugin install shipcite@shipcite-aeo`. Start a new session (or `/reload-plugins`) and type `/shipcite` (`/shipcite:shipcite` if another skill already has that name), or just ask: *"Why does ChatGPT recommend our competitors?"*
 
 **Cursor, Codex, OpenCode, Windsurf and other agents** (anything that reads `SKILL.md`):
 

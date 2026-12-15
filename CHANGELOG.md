@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- The Claude Code marketplace is now called `shipcite-aeo`, so this free plugin and the hosted ShipCite plugin (`ShipCite/claude-code`) can both be installed. If you installed it from the marketplace before, run `/plugin marketplace remove shipcite`, then add and install it again.
 - The plugin lives in `plugin/`, holding only the skill's Markdown and the manifest, so it can be listed in the Claude plugin directory. The install command is unchanged.
 - The skill runs the published npm package at a pinned version (`npx -y shipcite@0.2.0`) instead of a bundled copy of the same code. `npm run check` fails when the pin and `package.json` differ.
 - Repository scans skip every hidden folder instead of a fixed list.
