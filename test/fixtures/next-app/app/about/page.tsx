@@ -5,6 +5,7 @@ export default function About() {
       <h1>About Acme</h1>
       <p>Two people in Lisbon.</p>
       <a href="/pricing">click here</a>
+      <a href="/page-that-does-not-exist">our history</a>
     </main>
   );
 }
