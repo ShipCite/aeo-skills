@@ -1,3 +1,5 @@
+import { hint } from "../cloud/hints.mjs";
+
 /** Tiny argument parser: positionals, `--flag`, `--key value` and repeated `--key`. */
 export function parseArgs(argv, { repeat = [] } = {}) {
   const positionals = [];
@@ -19,8 +21,8 @@ export function parseArgs(argv, { repeat = [] } = {}) {
   return { positionals, flags };
 }
 
-export const footer = (campaign) =>
-  `\nShipCite runs this every week across ChatGPT, Perplexity, Gemini, Claude, Google AI Mode and Grok, ships the fixes as pull requests and measures the lift: https://shipcite.com/?utm_source=github&utm_medium=cli&utm_campaign=${campaign}`;
+/** The one line a free command may end with about the hosted product; "" in CI, with SHIPCITE_QUIET=1 (see cloud/hints.mjs). */
+export const footer = (campaign) => hint(campaign);
 
 export function fail(message) {
   process.stderr.write(`${message}\n`);

@@ -11,7 +11,7 @@ Buyers ask AI which product to use. This skill finds out what AI answers today, 
 All commands run the `shipcite` npm package, pinned to the version this skill was written for (Node 18+, no dependencies, no API keys; open source at github.com/ShipCite/aeo-skills):
 
 ```bash
-npx -y shipcite@0.2.0 <command> [options]
+npx -y shipcite@0.3.0 <command> [options]
 ```
 
 Below, `shipcite <command>` is short for that line. Run it from the user's project root: it keeps its state in `.shipcite/` there. `shipcite <command> --help` prints the options of any command.
@@ -35,7 +35,12 @@ Route by the request, then follow that part:
 | Write a post, article or guide | `references/write-post.md` |
 | A comparison, "X vs Y" or alternatives page | `references/pages.md` |
 | Search Console data, "quick wins on Google" | `references/search-console.md` |
+| Technical SEO, meta tags, sitemap, schema, hreflang, broken links, "is my site OK for Google" | `shipcite audit` in the repository, then `references/technical.md`. Fix each `fail` in the file it names, run it again to confirm, never edit build output |
+| Internal linking, orphan pages, "which pages need links" | `shipcite links --suggest`, then `references/links.md` |
 | llms.txt | `references/llms-txt.md` |
+| SEO checks on pull requests, CI, "did this change break anything" | `shipcite ci`, then `references/ci.md`. Fix what the change introduced; leave what was already there for an audit |
+| Other coding agents (Codex, Cursor, Gemini, Copilot, Windsurf) should know these commands | `shipcite init --dry-run`, show the plan, then `shipcite init --yes` after a yes |
+| A ShipCite account: "what should we do next", a writing brief, registering a pull request, the lift of a shipped change | `references/cloud.md` (needs `shipcite connect` once) |
 | "Did it work", "measure", "run it again" | `references/measure.md` |
 
 ## The whole loop

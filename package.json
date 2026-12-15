@@ -1,7 +1,7 @@
 {
   "name": "shipcite",
-  "version": "0.2.0",
-  "description": "Find out who AI recommends instead of you, fix it in your code, and measure it. One /shipcite command: asks Claude your buyers' questions with web search, checks AI crawler access, compares your pages with competitors', writes pages and posts in your repo's own format, and measures the lift against pages you did not change. No API keys.",
+  "version": "0.3.0",
+  "description": "Find out who AI recommends instead of you, fix it in your code, and measure it. One /shipcite command: asks Claude your buyers' questions with web search, checks AI crawler access, compares your pages with competitors', writes pages and posts in your repo's own format, and measures the lift against pages you did not change. Also audits technical SEO and internal links from your source code, and checks every pull request. No API keys.",
   "type": "module",
   "bin": {
     "shipcite": "bin/shipcite.mjs"
@@ -32,11 +32,14 @@
     "competitor-analysis",
     "generative-engine-optimization",
     "geo",
+    "internal-links",
     "llms-txt",
     "perplexity",
     "robots-txt",
     "search-console",
-    "seo"
+    "seo",
+    "seo-audit",
+    "technical-seo"
   ],
   "homepage": "https://github.com/ShipCite/aeo-skills#readme",
   "repository": {
